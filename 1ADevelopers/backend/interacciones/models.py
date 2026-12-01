@@ -3,6 +3,7 @@ from django.db import models
 class Contacto(models.Model):
     nombre = models.CharField(max_length=100)
     email = models.EmailField()
+    telefono = models.CharField(max_length=30, blank=True, default="")
     mensaje = models.TextField()
     fecha_envio = models.DateTimeField(auto_now_add=True)
     leido = models.BooleanField(default=False)  # Útil para que el admin marque qué ya respondió
