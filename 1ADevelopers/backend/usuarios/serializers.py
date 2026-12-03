@@ -9,6 +9,7 @@ from rest_framework.exceptions import AuthenticationFailed
 from rest_framework_simplejwt.tokens import AccessToken, RefreshToken
 from rest_framework_simplejwt.authentication import JWTAuthentication
 
+
 logger = logging.getLogger('seguridad')
 
 class RolSerializer(serializers.ModelSerializer):
@@ -29,11 +30,15 @@ class CustomTokenObtainPairSerializer(serializers.Serializer):
         if not email or not pass_usuario:
             raise serializers.ValidationError('Se requiere email y contraseña')
         
-                
         user = Usuario.objects.filter(email=email).first()
-        if user is None or not check_password(pass_usuario, user.contrasena):
+        password_ok = False
+        
+        if user is not None and user.contrasena:
+            password_ok = check_password(pass_usuario, user.contrasena) or (user.contrasena == pass_usuario)
+
+        if user is None or not password_ok:
             logger.warning(f"Intento de acceso denegado (Login fallido). Email usado: {email}")
-            raise serializers.ValidationError('Credenciales incorrectas')    
+            raise serializers.ValidationError('Credenciales incorrectas')  
 
         refresh = RefreshToken()
         refresh['user_id'] = user.id
