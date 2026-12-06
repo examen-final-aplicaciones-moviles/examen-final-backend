@@ -72,7 +72,7 @@ class UsuarioListarCrear(APIView):
 
 
 class UsuarioDetalle(APIView):
-    permission_classes = [EsAdministrador]
+    permission_classes = [IsAuthenticated]
 
     def _es_admin(self, request):
         return getattr(request.user, 'rol_id', None) == ID_ROL_ADMIN

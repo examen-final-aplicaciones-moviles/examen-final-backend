@@ -155,7 +155,6 @@ class CustomJWTAuthentication(JWTAuthentication):
             user_id = validated_token['user_id']
             return Usuario.objects.get(id=user_id)
         except (KeyError, Usuario.DoesNotExist):
-            from rest_framework.exceptions import AuthenticationFailed
             raise AuthenticationFailed('User not found', code='user_not_found')
 
 
