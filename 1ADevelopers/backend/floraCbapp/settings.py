@@ -169,6 +169,14 @@ REST_FRAMEWORK = {
         'usuarios.serializers.CustomJWTAuthentication',
         'rest_framework.authentication.SessionAuthentication',
     ),
+        'DEFAULT_THROTTLE_CLASSES': [
+        'rest_framework.throttling.ScopedRateThrottle',
+    ],
+
+    'DEFAULT_THROTTLE_RATES': {
+        'login': '5/min',
+    },
+
 }
 
 
