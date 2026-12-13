@@ -5,7 +5,9 @@ Aplicación web educativa orientada a niños y jóvenes de la provincia de Córd
 
 ## Descripción
 
-FLORAPP busca fomentar la concientización ambiental a través del aprendizaje lúdico. La educación ambiental tradicional muchas veces no logra captar la atención de los más jóvenes por presentarse de forma poco interactiva. FLORAPP resuelve esto ofreciendo una experiencia basada en juegos, fichas visuales y cuentos interactivos sobre flora autóctona.
+FLORAPP busca fomentar la concientización ambiental a través del aprendizaje lúdico, con fichas visuales sobre la flora autóctona de Córdoba orientadas a niños y jóvenes.
+
+Este repositorio contiene el servidor. La aplicación móvil lo consume mediante endpoints JSON autenticados con **JWT**.
 
 ## Integrantes
 
@@ -26,7 +28,7 @@ FLORAPP busca fomentar la concientización ambiental a través del aprendizaje l
 | Backend | Django REST Framework |
 | Base de datos | MySQL |
 
-## Instalación y configuración
+## Instalación y configuración (local)
 
 ### 1. Clonar el repositorio
 
@@ -53,14 +55,14 @@ env\Scripts\activate
 # Activar entorno virtual en Linux/macOS:
 source env/bin/activate
 
-# Instalar dependencias
-pip install -r requirements.txt
+| Rol | Email | Contraseña |
+| --- | ----- | ---------- |
+| Administrador | admin@gmail.com | 123456 |
+| Docente | profe@gmail.com | 123456 |
 
-# Aplicar migraciones
-python manage.py migrate
+> **Importante:** estas credenciales son **solo para la base local** de desarrollo. En el servidor publicado las contraseñas son otras y no se publican en el repositorio: se entregan al docente por un medio privado.
 
-# Ejecutar el servidor
-python manage.py runserver
+### 5. Ejecutar el servidor
 
 
 ## Carga de fixtures iniciales

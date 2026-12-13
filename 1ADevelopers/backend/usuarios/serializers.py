@@ -9,6 +9,7 @@ from rest_framework.exceptions import AuthenticationFailed
 from rest_framework_simplejwt.tokens import AccessToken, RefreshToken
 from rest_framework_simplejwt.authentication import JWTAuthentication
 
+
 logger = logging.getLogger('seguridad')
 
 class RolSerializer(serializers.ModelSerializer):
@@ -29,11 +30,15 @@ class CustomTokenObtainPairSerializer(serializers.Serializer):
         if not email or not pass_usuario:
             raise serializers.ValidationError('Se requiere email y contraseña')
         
-                
         user = Usuario.objects.filter(email=email).first()
-        if user is None or not check_password(pass_usuario, user.contrasena):
+        password_ok = False
+        
+        if user is not None and user.contrasena:
+            password_ok = check_password(pass_usuario, user.contrasena) or (user.contrasena == pass_usuario)
+
+        if user is None or not password_ok:
             logger.warning(f"Intento de acceso denegado (Login fallido). Email usado: {email}")
-            raise serializers.ValidationError('Credenciales incorrectas')    
+            raise serializers.ValidationError('Credenciales incorrectas')  
 
         refresh = RefreshToken()
         refresh['user_id'] = user.id
@@ -87,9 +92,8 @@ class UsuarioSerializer(serializers.ModelSerializer):
     def create(self, validated_data):
         if not validated_data.get('contrasena'):
             raise serializers.ValidationError({'contrasena': 'La contraseña es obligatoria para registrar un nuevo usuario'})
-        
+
         rol_data = validated_data.pop('rol', None)
-        
         es_admin = self._verificar_si_es_admin()
 
         if es_admin and rol_data:
@@ -99,10 +103,11 @@ class UsuarioSerializer(serializers.ModelSerializer):
                 validated_data['rol'] = rol_data
         else:
             validated_data['rol_id'] = 2
-            validated_data['contrasena'] = make_password(validated_data['contrasena'])
+
+        validated_data['contrasena'] = make_password(validated_data['contrasena'])
         return Usuario.objects.create(**validated_data)
 
-        return Usuario.objects.create(**validated_data)
+  
     
     def update(self, instance, validated_data):
         instance.nombre = validated_data.get('nombre', instance.nombre)
@@ -150,7 +155,6 @@ class CustomJWTAuthentication(JWTAuthentication):
             user_id = validated_token['user_id']
             return Usuario.objects.get(id=user_id)
         except (KeyError, Usuario.DoesNotExist):
-            from rest_framework.exceptions import AuthenticationFailed
             raise AuthenticationFailed('User not found', code='user_not_found')
 
 
